@@ -59,7 +59,7 @@ export async function POST(request: Request) {
 
   try {
     // Call Groq API with JSON-specific or plain text prompt
-    const apiResponse = await groq.chat.completions.create({
+    const chatCompletion = await groq.chat.completions.create({
       messages: [
         {
           role: 'user',
@@ -68,10 +68,14 @@ export async function POST(request: Request) {
       ],
       model: 'llama-3.1-70b-versatile',
       max_tokens: 2000,
-      temperature: 0.5,
+      temperature: 1,
+      response_format: {
+        type: 'json_object',
+      },
     });
+    console.log(chatCompletion.choices[0].message.content);
 
-    const analysisContent = apiResponse.choices[0]?.message?.content || '';
+    const analysisContent = chatCompletion.choices[0]?.message?.content || '';
 
     // Check if the analysis type is 'sentiment' to bypass JSON parsing
     if (analysisType === 'sentiment') {

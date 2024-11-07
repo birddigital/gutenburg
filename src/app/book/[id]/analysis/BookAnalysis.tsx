@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 interface BookAnalysisProps {
   id: string;
@@ -61,52 +63,59 @@ export default function BookAnalysis({ id, bookContent }: BookAnalysisProps) {
     switch (analysisType) {
       case 'character':
         return (
-          <div>
+          <CardContent className="space-y-4">
             <h3 className="text-lg font-semibold text-gray-200">
               Key Characters:
             </h3>
-            <ul className="list-disc ml-6 space-y-2 text-gray-300">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {analysisResult.characters?.map((character, index) => (
-                <li key={index}>
-                  <strong>{character.name}:</strong> {character.description}
-                </li>
+                <Card
+                  key={index}
+                  className="bg-gray-700 text-gray-100 p-4 rounded-lg shadow-md"
+                >
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base font-semibold text-gray-50">
+                      {character.name}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="text-gray-300 text-sm">
+                    {character.description}
+                  </CardContent>
+                </Card>
               )) || <p>No characters found.</p>}
-            </ul>
-          </div>
+            </div>
+          </CardContent>
         );
+
       case 'language':
         return (
-          <div>
+          <CardContent className="text-gray-300">
             <h3 className="text-lg font-semibold text-gray-200">
               Detected Language:
             </h3>
-            <p className="text-gray-300">
-              {analysisResult.language || 'Unknown'}
-            </p>
-          </div>
+            <p>{analysisResult.language || 'Unknown'}</p>
+          </CardContent>
         );
       case 'sentiment':
         return (
-          <div>
+          <CardContent className="text-gray-300">
             <h3 className="text-lg font-semibold text-gray-200">
               Sentiment Analysis:
             </h3>
-            <p className="text-gray-300">
+            <p>
               {analysisResult.sentiment ||
                 'No sentiment information available.'}
             </p>
-          </div>
+          </CardContent>
         );
       case 'summary':
         return (
-          <div>
+          <CardContent className="text-gray-300">
             <h3 className="text-lg font-semibold text-gray-200">
               Plot Summary:
             </h3>
-            <p className="text-gray-300">
-              {analysisResult.summary || 'No summary available.'}
-            </p>
-          </div>
+            <p>{analysisResult.summary || 'No summary available.'}</p>
+          </CardContent>
         );
       default:
         return <p>No result available.</p>;
@@ -114,54 +123,57 @@ export default function BookAnalysis({ id, bookContent }: BookAnalysisProps) {
   };
 
   return (
-    <div className="p-6 max-w-2xl mx-auto bg-gray-800 text-gray-100 rounded-lg shadow-lg">
-      <h2 className="text-3xl font-bold text-gray-100 mb-4">
-        Analysis for Book ID: {id}
-      </h2>
-
-      <div className="flex flex-wrap gap-4 mt-4">
-        <button
-          onClick={() => handleAnalyze('character')}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md shadow-md hover:bg-blue-700 transition-colors"
-        >
-          Identify Key Characters
-        </button>
-        <button
-          onClick={() => handleAnalyze('language')}
-          className="px-4 py-2 bg-purple-600 text-white rounded-md shadow-md hover:bg-purple-700 transition-colors"
-        >
-          Language Detection
-        </button>
-        <button
-          onClick={() => handleAnalyze('sentiment')}
-          className="px-4 py-2 bg-green-600 text-white rounded-md shadow-md hover:bg-green-700 transition-colors"
-        >
-          Sentiment Analysis
-        </button>
-        <button
-          onClick={() => handleAnalyze('summary')}
-          className="px-4 py-2 bg-orange-600 text-white rounded-md shadow-md hover:bg-orange-700 transition-colors"
-        >
-          Plot Summary
-        </button>
-      </div>
-
-      {error && <div className="text-red-500 mt-4">Error: {error}</div>}
-
-      {analysisResult ? (
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold text-gray-200">
-            Analysis Result:
-          </h3>
-          {renderResult()}
+    <Card className="bg-gray-800 text-gray-100 shadow-lg p-6 space-y-6">
+      <CardHeader>
+        <CardTitle className="text-2xl font-bold text-gray-100">
+          Analysis for Book ID: {id}
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="flex flex-wrap gap-4">
+          <Button
+            onClick={() => handleAnalyze('character')}
+            className="bg-blue-600 text-white hover:bg-blue-700"
+          >
+            Identify Key Characters
+          </Button>
+          <Button
+            onClick={() => handleAnalyze('language')}
+            className="bg-purple-600 text-white hover:bg-purple-700"
+          >
+            Language Detection
+          </Button>
+          <Button
+            onClick={() => handleAnalyze('sentiment')}
+            className="bg-green-600 text-white hover:bg-green-700"
+          >
+            Sentiment Analysis
+          </Button>
+          <Button
+            onClick={() => handleAnalyze('summary')}
+            className="bg-orange-600 text-white hover:bg-orange-700"
+          >
+            Plot Summary
+          </Button>
         </div>
-      ) : (
-        analysisType && (
-          <p className="mt-4 text-gray-400">
-            Loading {analysisType} analysis...
-          </p>
-        )
-      )}
-    </div>
+
+        {error && <p className="text-red-500 mt-4">{error}</p>}
+
+        {analysisResult ? (
+          <div className="mt-6">
+            <h3 className="text-lg font-semibold text-gray-200">
+              Analysis Result:
+            </h3>
+            {renderResult()}
+          </div>
+        ) : (
+          analysisType && (
+            <p className="mt-4 text-gray-400">
+              Loading {analysisType} analysis...
+            </p>
+          )
+        )}
+      </CardContent>
+    </Card>
   );
 }
